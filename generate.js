@@ -14,13 +14,19 @@ const FONT = "ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, m
 const THEMES = {
   dark: {
     bg: '#0d1117', border: '#21262d', text: '#e6edf3', muted: '#7d8590',
-    lv: ['#161b22', '#4a0e12', '#8b1a20', '#d42a31', '#ff4545'], accent: '#ff4545', other: '#30363d',
+    lv: ['#161b22', '#4a0e12', '#8b1a20', '#d42a31', '#ff4545'], accent: '#ff4545', other: '#30363d', spark: '#ffb0b0',
   },
   light: {
     bg: '#ffffff', border: '#d0d7de', text: '#1f2328', muted: '#656d76',
-    lv: ['#ebedf0', '#ffcdcd', '#ff8a8a', '#e5484d', '#b3131b'], accent: '#cf222e', other: '#afb8c1',
+    lv: ['#ebedf0', '#ffcdcd', '#ff8a8a', '#e5484d', '#b3131b'], accent: '#cf222e', other: '#afb8c1', spark: '#ff6b70',
   },
 };
+
+// Har bir bo'lim T soniyada: quriladi -> turadi -> so'nadi -> qaytadan quriladi (cheksiz)
+const T = 10;
+// SMIL "yozilish" effekti, siklga mos: b soniyada boshlanadi, td soniya yoziladi
+const typeAnim = (attr, from, to, b, td) =>
+  `<animate attributeName="${attr}" values="${from};${from};${to};${to};${from};${from}" keyTimes="0;${f2(b / T)};${f2((b + td) / T)};0.88;0.93;1" dur="${T}s" repeatCount="indefinite"/>`;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const f2 = (n) => Number(n.toFixed(2));
@@ -34,22 +40,25 @@ function rng(seed) {
   };
 }
 
-function svg(t, h, body, title) {
+function svg(t, h, body, title, css = '') {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
 <style>
 text{font-family:${FONT};fill:${t.text}}
 .m{fill:${t.muted}}.a{fill:${t.accent}}
-.on{opacity:0;animation:on .4s ease-out forwards}
-.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1) forwards}
-.up{opacity:0;animation:up .5s ease-out forwards}
+.on{animation:on ${T}s ease-out infinite both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop ${T}s ease-out infinite both}
+.up{animation:up ${T}s ease-out infinite both}
 .blink{animation:blink 1s steps(1) infinite}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
-@keyframes on{to{opacity:1}}
-@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
-@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tw{animation:tw 2.6s ease-in-out infinite both}
+@keyframes on{0%{opacity:0}4%,88%{opacity:1}93%,100%{opacity:0}}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}3%{opacity:1;transform:scale(1.25)}5%,88%{opacity:1;transform:scale(1)}93%,100%{opacity:0;transform:scale(.2)}}
+@keyframes up{0%{opacity:0;transform:translateY(10px)}5%,88%{opacity:1;transform:none}93%,100%{opacity:0;transform:translateY(-8px)}}
 @keyframes blink{50%{opacity:0}}
 @keyframes pulse{50%{opacity:.35}}
+@keyframes tw{0%,100%{opacity:0}50%{opacity:1}}
+${css}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
 </style>
 <rect width="${W}" height="${h}" rx="10" fill="${t.bg}" stroke="${t.border}"/>
@@ -59,6 +68,11 @@ ${body}
 }
 
 const d = (s) => `style="animation-delay:${f2(s)}s"`;
+// doimiy miltillovchi katak (yonib-o'chadi)
+const twk = (x, y, s, fill, delay, dur) =>
+  `<rect x="${f2(x)}" y="${f2(y)}" width="${s}" height="${s}" rx="2" fill="${fill}" class="tw" style="animation-delay:${f2(delay)}s;animation-duration:${f2(dur)}s"/>`;
+// sikl bilan birga ko'rinadigan guruh: ichidagi doimiy effektlar bo'lim so'nganda yo'qoladi
+const live = (delay, inner) => `<g class="on" ${d(delay)}>${inner}</g>`;
 const sq = (x, y, s, fill, cls = '', delay = null) =>
   `<rect x="${f2(x)}" y="${f2(y)}" width="${s}" height="${s}" rx="2" fill="${fill}"${cls ? ` class="${cls}"` : ''}${delay !== null ? ' ' + d(delay) : ''}/>`;
 
@@ -81,9 +95,15 @@ function header(t) {
   const H = 268, r = rng(7), out = [];
   // avatar: rasm piksellarga aylanadi
   const P = 9, AX = 26, AY = 26;
+  const fx = [];
   avatar.forEach((row, y) => row.forEach((v, x) => {
     out.push(sq(AX + x * P, AY + y * P, P - 1, t.lv[v], 'pop', r() * 1.3));
+    if (v >= 3 && r() < 0.1) fx.push(twk(AX + x * P, AY + y * P, P - 1, t.spark, r() * 3, 1.6 + r() * 2));
   }));
+  // skaner chizig'i rasm bo'ylab yuradi
+  const AS = avatar.length * P;
+  fx.push(`<rect x="${AX - 4}" y="${AY}" width="${AS + 7}" height="${P * 2}" rx="3" fill="${t.accent}" fill-opacity=".22" class="scan"/>`);
+  fx.push(`<rect x="${AX - 4}" y="${AY + P * 2 - 2}" width="${AS + 7}" height="2" fill="${t.accent}" fill-opacity=".8" class="scan"/>`);
 
   // ism: contribution kataklari, chapdan o'ngga yonadi
   const C = 13, NX = 272, NY = 26, cols = Math.floor((W - NX - 20) / C), rows = 9;
@@ -95,17 +115,29 @@ function header(t) {
     const on = lit.has(`${x},${y}`);
     const base = t.lv[on ? 0 : (r() < 0.05 ? 1 : 0)];
     out.push(sq(NX + x * C, NY + y * C, C - 2, base));
-    if (on) out.push(sq(NX + x * C, NY + y * C, C - 2, t.lv[r() < 0.8 ? 4 : 3], 'pop', 0.5 + x * 0.045 + r() * 0.12));
+    if (on) {
+      out.push(sq(NX + x * C, NY + y * C, C - 2, t.lv[r() < 0.8 ? 4 : 3], 'pop', 0.5 + x * 0.045 + r() * 0.12));
+      if (r() < 0.3) fx.push(twk(NX + x * C, NY + y * C, C - 2, t.spark, r() * 3, 1.8 + r() * 2.2));
+    } else if (r() < 0.035) {
+      // bo'sh joylarda ham ba'zan katak yonib o'chadi, xuddi contribution grafigidek
+      fx.push(twk(NX + x * C, NY + y * C, C - 2, t.lv[2], r() * 4, 2.5 + r() * 2));
+    }
   }
+  // ism bo'ylab yorug'lik to'lqini o'tadi
+  fx.push(`<g clip-path="url(#nc)"><rect x="${NX}" y="${NY - 2}" width="${C * 3}" height="${rows * C + 2}" fill="url(#sheen)" class="sweep"/></g>`);
+  out.push(`<defs><clipPath id="nc"><rect x="${NX}" y="${NY - 2}" width="${cols * C}" height="${rows * C + 2}"/></clipPath><linearGradient id="sheen"><stop offset="0" stop-color="${t.spark}" stop-opacity="0"/><stop offset=".5" stop-color="${t.spark}" stop-opacity=".35"/><stop offset="1" stop-color="${t.spark}" stop-opacity="0"/></linearGradient></defs>`);
+  out.push(live(1.4, fx.join('')));
 
-  // tagline yozilib chiqadi
+  // tagline yozilib chiqadi (har siklda qaytadan)
   const TY = 176, tag = data.tagline, tw = tag.length * 9.65;
-  out.push(`<clipPath id="tc"><rect x="${NX}" y="${TY - 18}" height="26" width="0"><animate attributeName="width" from="0" to="${f2(tw + 4)}" begin="1.9s" dur="1.5s" fill="freeze"/></rect></clipPath>`);
+  out.push(`<clipPath id="tc"><rect x="${NX}" y="${TY - 18}" height="26" width="0">${typeAnim('width', 0, f2(tw + 4), 1.9, 1.5)}</rect></clipPath>`);
   out.push(`<text x="${NX}" y="${TY}" font-size="16" font-weight="600" clip-path="url(#tc)">${esc(tag)}</text>`);
-  out.push(`<rect x="${NX}" y="${TY - 14}" width="9" height="17" fill="${t.accent}" class="blink" opacity="0"><animate attributeName="opacity" to="1" begin="1.9s" dur=".01s" fill="freeze"/><animate attributeName="x" from="${NX}" to="${f2(NX + tw + 4)}" begin="1.9s" dur="1.5s" fill="freeze"/></rect>`);
+  out.push(`<g class="on" ${d(1.9)}><rect x="${NX}" y="${TY - 14}" width="9" height="17" fill="${t.accent}" class="blink">${typeAnim('x', NX, f2(NX + tw + 4), 1.9, 1.5)}</rect></g>`);
   out.push(`<g class="on" ${d(3.4)}><rect x="${NX}" y="${TY + 20}" width="9" height="9" rx="2" fill="${t.accent}" class="pulse"/><text x="${NX + 18}" y="${TY + 29}" font-size="13" class="m">${esc(data.subline)}</text></g>`);
   out.push(`<text x="${NX}" y="${TY + 62}" font-size="12" class="m on" ${d(3.6)}>github.com/<tspan class="a">${esc(data.login)}</tspan></text>`);
-  return svg(t, H, out.join('\n'), `${data.fullName}: ${data.tagline}`);
+  const css = `.scan{animation:scan 2.8s linear infinite}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(${AS - P * 2}px)}}
+.sweep{animation:sweep 3.2s ease-in-out infinite}@keyframes sweep{from{transform:translateX(-${C * 3}px)}to{transform:translateX(${cols * C}px)}}`;
+  return svg(t, H, out.join('\n'), `${data.fullName}: ${data.tagline}`, css);
 }
 
 // ---------- 2. about (git log) ----------
@@ -136,7 +168,12 @@ function about(t) {
     parts.push(`<text x="${W - 26}" y="${y}" font-size="12" text-anchor="end" class="m">${esc(c.when)}</text>`);
     out.push(`<g class="up" ${d(dl)}>${parts.join('')}</g>`);
   });
-  return svg(t, H, out.join('\n'), 'About: git log');
+  // graf chizig'i bo'ylab commit nuri pastga yuguradi, HEAD esa urib turadi
+  const len = (data.about.length - 1) * L;
+  out.push(live(2.4, `<rect x="31" y="62" width="14" height="14" rx="3" fill="${t.spark}" class="drop"/>
+<rect x="28" y="${76 - 13}" width="20" height="18" rx="4" fill="none" stroke="${t.accent}" stroke-width="1.5" class="pulse"/>`));
+  const css = `.drop{animation:drop 2.2s ease-in infinite}@keyframes drop{0%{transform:translateY(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(${len}px);opacity:0}}`;
+  return svg(t, H, out.join('\n'), 'About: git log', css);
 }
 
 // ---------- 3. stack ----------
@@ -156,7 +193,15 @@ function stack(t) {
 </g>`);
   });
   out.push(`<g class="on" ${d(1.4)}><rect x="${W - 196}" y="27" width="9" height="9" rx="2" fill="${t.accent}"/><text x="${W - 182}" y="36" font-size="11" class="m">backend</text><rect x="${W - 112}" y="27" width="9" height="9" rx="2" fill="${t.lv[2]}"/><text x="${W - 98}" y="36" font-size="11" class="m">frontend</text></g>`);
-  return svg(t, H, out.join('\n'), 'Tech stack');
+  // plitkalar navbatma-navbat yonadi (yugurik chiroq)
+  const n = data.stack.length, step = 0.3;
+  const glow = data.stack.map((s, i) => {
+    const x = 26 + (i % per) * (TW + G), y = 58 + Math.floor(i / per) * (TH + G);
+    return `<rect x="${f2(x)}" y="${y}" width="${f2(TW)}" height="${TH}" rx="8" fill="${t.accent}" fill-opacity=".1" stroke="${t.accent}" stroke-width="2" class="glow" style="animation-delay:${f2(i * step)}s"/>`;
+  }).join('');
+  out.push(live(1.6, glow));
+  const css = `.glow{animation:glow ${f2(n * step)}s linear infinite both}@keyframes glow{0%{opacity:0}${f2(100 / n)}%{opacity:1}${f2(300 / n)}%,100%{opacity:0}}`;
+  return svg(t, H, out.join('\n'), 'Tech stack', css);
 }
 
 // ---------- 4. stats + languages ----------
@@ -168,10 +213,14 @@ function stats(t) {
   data.stats.forEach((s, i) => {
     const n = Math.max(1, Math.round(MAXQ * Math.sqrt(s.value / max)));
     const cx = 34 + i * colW;
+    const fx = [];
     for (let k = 0; k < n; k++) for (let c = 0; c < 3; c++) {
       const lvl = k >= n - 1 ? 4 : k >= n - 3 ? 3 : 2;
       out.push(sq(cx + c * S, baseY - (k + 1) * S, S - 2, t.lv[lvl], 'pop', 0.3 + i * 0.15 + k * 0.06));
+      // ustun bo'ylab pastdan tepaga yorug'lik ko'tariladi
+      fx.push(twk(cx + c * S, baseY - (k + 1) * S, S - 2, t.spark, i * 0.25 + k * 0.12, 2.4));
     }
+    out.push(live(1.6 + i * 0.15, fx.join('')));
     out.push(`<text x="${cx + 20}" y="${baseY - n * S - 10}" font-size="16" font-weight="700" text-anchor="middle" class="on" ${d(0.4 + i * 0.15 + n * 0.06)}>${s.value.toLocaleString('en-US')}</text>`);
     out.push(`<text x="${cx + 20}" y="${baseY + 22}" font-size="11" text-anchor="middle" class="m">${esc(s.label)}</text>`);
   });
@@ -190,15 +239,20 @@ function stats(t) {
   while (cells.reduce((a, b) => a + b, 0) > 100) cells[cells.indexOf(Math.max(...cells))]--;
   const owner = []; cells.forEach((c, i) => { for (let k = 0; k < c; k++) owner.push(i); });
   const WS = 19, WX = LX, WY = 58;
+  const wfx = [];
   owner.forEach((o, k) => {
     const x = k % 10, y = Math.floor(k / 10);
     out.push(sq(WX + x * WS, WY + y * WS, WS - 3, colors[o], 'pop', 0.4 + (x + y) * 0.05));
+    // vafli ustidan diagonal to'lqin o'tadi
+    wfx.push(`<rect x="${WX + x * WS}" y="${WY + y * WS}" width="${WS - 3}" height="${WS - 3}" rx="2" fill="${t.spark}" class="wave" style="animation-delay:${f2((x + y) * 0.09)}s"/>`);
   });
+  out.push(live(1.5, wfx.join('')));
   data.languages.forEach((l, i) => {
     const y = 76 + i * 34, x = WX + 10 * WS + 26;
     out.push(`<g class="up" ${d(1.2 + i * 0.12)}><rect x="${x}" y="${y - 11}" width="12" height="12" rx="2" fill="${colors[i]}"/><text x="${x + 22}" y="${y}" font-size="13">${esc(l.name)}</text><text x="${W - 26}" y="${y}" font-size="13" font-weight="700" text-anchor="end">${pcts[i] < 1 ? '<1' : Math.round(pcts[i])}%</text></g>`);
   });
-  return svg(t, H, out.join('\n'), 'Stats and languages');
+  const css = `.tw{fill-opacity:.55}.wave{animation:wave 3s ease-in-out infinite both}@keyframes wave{0%,30%,100%{opacity:0}15%{opacity:.6}}`;
+  return svg(t, H, out.join('\n'), 'Stats and languages', css);
 }
 
 // ---------- 5. streak (heatmap) ----------
@@ -223,6 +277,7 @@ function streak(t) {
   out.push(label(t, 26, 36, 'streak', `last ${WEEKS} weeks`));
   ['Mon', 'Wed', 'Fri'].forEach((nm, i) => out.push(`<text x="26" y="${GY + (1 + i * 2) * P + 12}" font-size="10" class="m">${nm}</text>`));
   let lastMonth = -1;
+  const r = rng(11), fx = [];
   for (let w = 0; w < WEEKS; w++) {
     for (let dd = 0; dd < 7; dd++) {
       const dt = new Date(start); dt.setUTCDate(dt.getUTCDate() + w * 7 + dd);
@@ -234,10 +289,17 @@ function streak(t) {
       const n = data.contributions[iso(dt)] || 0;
       const x = GX + w * P, y = GY + dd * P;
       out.push(sq(x, y, S, t.lv[0]));
-      if (n) out.push(sq(x, y, S, t.lv[lvl(n)], 'pop', 0.2 + w * 0.05 + dd * 0.03));
+      if (n) {
+        out.push(sq(x, y, S, t.lv[lvl(n)], 'pop', 0.2 + w * 0.05 + dd * 0.03));
+        if (lvl(n) >= 3) fx.push(twk(x, y, S, t.spark, r() * 2, 1.6 + r() * 1.2));
+      } else if (r() < 0.04) fx.push(twk(x, y, S, t.lv[1], r() * 5, 3 + r() * 2));
       if (iso(dt) === data.today) out.push(`<rect x="${x - 2}" y="${y - 2}" width="${S + 4}" height="${S + 4}" rx="3" fill="none" stroke="${t.accent}" stroke-width="1.5" class="pulse"/>`);
     }
   }
+  // heatmap bo'ylab yorug'lik ustuni chapdan o'ngga yuradi
+  fx.push(`<g clip-path="url(#hc)"><rect x="${GX - P * 2}" y="${GY - 3}" width="${P * 2}" height="${7 * P + 3}" fill="url(#hs)" class="sweep"/></g>`);
+  out.push(`<defs><clipPath id="hc"><rect x="${GX}" y="${GY - 3}" width="${WEEKS * P}" height="${7 * P + 3}"/></clipPath><linearGradient id="hs"><stop offset="0" stop-color="${t.accent}" stop-opacity="0"/><stop offset=".7" stop-color="${t.accent}" stop-opacity=".28"/><stop offset="1" stop-color="${t.spark}" stop-opacity=".6"/></linearGradient></defs>`);
+  out.push(live(1.8, fx.join('')));
   // legend
   const LY = GY + 7 * P + 20;
   out.push(`<text x="${GX}" y="${LY}" font-size="10" class="m">less</text>`);
@@ -253,7 +315,8 @@ function streak(t) {
     const y = GY + 26 + i * 31;
     out.push(`<g class="up" ${d(1.6 + i * 0.15)}><text x="${BX + 16}" y="${y}" font-size="17" font-weight="700"${i === 1 ? ' class="a"' : ''}>${esc(v)}</text><text x="${BX + BW - 14}" y="${y}" font-size="11" text-anchor="end" class="m">${esc(k)}</text></g>`);
   });
-  return svg(t, H, out.join('\n'), `Contribution streak: ${total} contributions`);
+  const css = `.sweep{animation:sweep 3.5s linear infinite}@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(${(WEEKS + 2) * P}px)}}`;
+  return svg(t, H, out.join('\n'), `Contribution streak: ${total} contributions`, css);
 }
 
 // ---------- 6. projects ----------
@@ -276,16 +339,20 @@ function projects(t) {
 ${p.desc.map((ln, k) => `<text x="${f2(x + 18)}" y="${y + 56 + k * 18}" font-size="12" class="m">${esc(ln)}</text>`).join('')}
 ${tags.join('')}
 </g>`);
+    // karta chetidan yorug'lik yuguradi, chap chiziq urib turadi
+    out.push(live(1.2 + i * 0.2, `<rect x="${f2(x + 8)}" y="${y - 1}" width="60" height="2" rx="1" fill="${t.accent}" class="run" style="animation-delay:${f2(i * 0.6)}s"/><rect x="${f2(x + 8)}" y="${y + CH - 1}" width="60" height="2" rx="1" fill="${t.accent}" class="run" style="animation-delay:${f2(i * 0.6 + 1.5)}s"/><rect x="${f2(x)}" y="${y + 14}" width="3" height="22" fill="${t.spark}" class="pulse"/>`));
   });
-  return svg(t, H, out.join('\n'), 'Projects');
+  const css = `.run{animation:run 3s ease-in-out infinite both}@keyframes run{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(${f2(CW - 76)}px);opacity:0}}`;
+  return svg(t, H, out.join('\n'), 'Projects', css);
 }
 
 // ---------- 7. footer (git push) ----------
 function footer(t) {
   const H = 176, out = [], cmd = 'git push origin main', cw = cmd.length * 8.4;
   out.push(`<text x="26" y="42" font-size="14" font-weight="700" class="a">$</text>`);
-  out.push(`<clipPath id="fc"><rect x="44" y="26" height="22" width="0"><animate attributeName="width" from="0" to="${f2(cw + 4)}" begin=".4s" dur="1.1s" fill="freeze"/></rect></clipPath>`);
+  out.push(`<clipPath id="fc"><rect x="44" y="26" height="22" width="0">${typeAnim('width', 0, f2(cw + 4), 0.4, 1.1)}</rect></clipPath>`);
   out.push(`<text x="44" y="42" font-size="14" font-weight="700" clip-path="url(#fc)">${cmd}</text>`);
+  out.push(`<rect x="44" y="29" width="8" height="16" fill="${t.accent}" class="blink">${typeAnim('x', 44, f2(48 + cw), 0.4, 1.1)}</rect>`);
   const lines = [
     [`Enumerating objects: ${data.stats[0].value}, done.`, 'm'],
     ['Writing objects: 100% (contribution squares)', 'm'],
@@ -295,6 +362,8 @@ function footer(t) {
   const BY = 132, N = 58, BS = (W - 52) / N;
   for (let i = 0; i < N; i++) out.push(sq(26 + i * BS, BY, BS - 3, t.lv[0]));
   for (let i = 0; i < N; i++) out.push(sq(26 + i * BS, BY, BS - 3, t.lv[i % 9 === 4 ? 4 : 3], 'on', 2.5 + i * 0.03));
+  // to'lgan chiziq ustidan yorug'lik qaytib-qaytib o'tadi
+  out.push(live(4.3, Array.from({ length: N }, (_, i) => twk(26 + i * BS, BY, BS - 3, t.spark, i * 0.035, 2)).join('')));
   out.push(`<text x="${W - 26}" y="${BY - 10}" font-size="12" font-weight="700" text-anchor="end" class="a on" ${d(4.3)}>   main -&gt; main  ✓ thanks for visiting</text>`);
   return svg(t, H, out.join('\n'), 'git push origin main');
 }
