@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="352" viewBox="0 0 860 352" role="img" aria-label="Projects">
+<title>Projects</title>
+<style>
+text{font-family:ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, monospace;fill:#e6edf3}
+.m{fill:#7d8590}.a{fill:#ff4545}
+.on{opacity:0;animation:on .4s ease-out forwards}
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1) forwards}
+.up{opacity:0;animation:up .5s ease-out forwards}
+.blink{animation:blink 1s steps(1) infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes on{to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
+</style>
+<rect width="860" height="352" rx="10" fill="#0d1117" stroke="#21262d"/>
+<rect x="26" y="26" width="10" height="10" rx="2" fill="#ff4545"/>
+<text x="44" y="36" font-size="14" font-weight="700">projects</text><text x="125.2" y="36" font-size="12" class="m">what I have built</text>
+<g class="up" style="animation-delay:0.3s">
+<rect x="26" y="56" width="397" height="128" rx="8" fill="none" stroke="#21262d"/>
+<rect x="26" y="70" width="3" height="22" fill="#ff4545"/>
+<text x="44" y="87" font-size="16" font-weight="700">Tamla</text>
+<text x="407" y="86" font-size="11" text-anchor="end" class="m">private</text>
+<text x="44" y="112" font-size="12" class="m">Places &amp; reviews app: web + Android,</text><text x="44" y="130" font-size="12" class="m">maps, photos, deployed on Render + Neon</text>
+<rect x="44" y="150" width="88.6" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="88.3" y="164" font-size="11" text-anchor="middle">Spring Boot</text><rect x="140.6" y="150" width="49" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="165.1" y="164" font-size="11" text-anchor="middle">React</text><rect x="197.6" y="150" width="75.4" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="235.3" y="164" font-size="11" text-anchor="middle">Capacitor</text>
+</g>
+<g class="up" style="animation-delay:0.5s">
+<rect x="437" y="56" width="397" height="128" rx="8" fill="none" stroke="#21262d"/>
+<rect x="437" y="70" width="3" height="22" fill="#ff4545"/>
+<text x="455" y="87" font-size="16" font-weight="700">Sharabara</text>
+<text x="818" y="86" font-size="11" text-anchor="end" class="m">private</text>
+<text x="455" y="112" font-size="12" class="m">Multi-store marketplace: buyer app</text><text x="455" y="130" font-size="12" class="m">plus staff app for admins and workers</text>
+<rect x="455" y="150" width="62.2" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="486.1" y="164" font-size="11" text-anchor="middle">Java 21</text><rect x="525.2" y="150" width="49" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="549.7" y="164" font-size="11" text-anchor="middle">Redis</text><rect x="582.2" y="150" width="68.8" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="616.6" y="164" font-size="11" text-anchor="middle">RabbitMQ</text>
+</g>
+<g class="up" style="animation-delay:0.7s">
+<rect x="26" y="198" width="397" height="128" rx="8" fill="none" stroke="#21262d"/>
+<rect x="26" y="212" width="3" height="22" fill="#ff4545"/>
+<text x="44" y="229" font-size="16" font-weight="700">Game Zona</text>
+<text x="407" y="228" font-size="11" text-anchor="end" class="m">private</text>
+<text x="44" y="254" font-size="12" class="m">PC club / PlayStation booking:</text><text x="44" y="272" font-size="12" class="m">backend, client app, admin panel</text>
+<rect x="44" y="292" width="88.6" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="88.3" y="306" font-size="11" text-anchor="middle">Spring Boot</text><rect x="140.6" y="292" width="49" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="165.1" y="306" font-size="11" text-anchor="middle">React</text><rect x="197.6" y="292" width="42.4" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="218.8" y="306" font-size="11" text-anchor="middle">Vite</text>
+</g>
+<g class="up" style="animation-delay:0.9s">
+<rect x="437" y="198" width="397" height="128" rx="8" fill="none" stroke="#21262d"/>
+<rect x="437" y="212" width="3" height="22" fill="#ff4545"/>
+<text x="455" y="229" font-size="16" font-weight="700">java-quiz</text>
+<text x="818" y="228" font-size="11" text-anchor="end" class="a">public</text>
+<text x="455" y="254" font-size="12" class="m">Java core in 26 topics:</text><text x="455" y="272" font-size="12" class="m">tests and flashcards in the browser</text>
+<rect x="455" y="292" width="82" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="496" y="306" font-size="11" text-anchor="middle">JavaScript</text><rect x="545" y="292" width="42.4" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="566.2" y="306" font-size="11" text-anchor="middle">HTML</text><rect x="595.4" y="292" width="35.8" height="20" rx="10" fill="#4a0e12" fill-opacity=".6"/><text x="613.3" y="306" font-size="11" text-anchor="middle">CSS</text>
+</g>
+</svg>

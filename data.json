@@ -1,0 +1,57 @@
+{
+  "name": "SARDOR",
+  "fullName": "Sardor Sobirov",
+  "login": "sardorjavapackage",
+  "tagline": "Java backend developer · Spring Boot · React",
+  "subline": "Uzbekistan · master's student · open to opportunities",
+  "today": "2026-12-17",
+  "about": [
+    { "hash": "a17f2c9", "head": true, "msg": "Java backend developer, master's student", "when": "now" },
+    { "hash": "9e04b3d", "msg": "build REST APIs with Spring Boot 3 + Java 21 + PostgreSQL", "when": "daily" },
+    { "hash": "6c1d8e0", "msg": "ship Tamla: places & reviews app (web + Android)", "when": "1w ago" },
+    { "hash": "f3b9a71", "msg": "ship Sharabara: multi-store marketplace + staff app", "when": "1w ago" },
+    { "hash": "2d7e5c4", "msg": "ship Game Zona: PC club / PlayStation booking", "when": "1d ago" },
+    { "hash": "84ac0f2", "msg": "write java-quiz: 26 Java core topics as tests", "when": "1w ago" },
+    { "hash": "0b5e6a3", "msg": "init: learning every day, one commit at a time", "when": "2mo ago" }
+  ],
+  "stack": [
+    { "sym": "Jv", "name": "Java 21", "group": "back" },
+    { "sym": "Sb", "name": "Spring Boot", "group": "back" },
+    { "sym": "Pg", "name": "PostgreSQL", "group": "back" },
+    { "sym": "Rd", "name": "Redis", "group": "back" },
+    { "sym": "Rq", "name": "RabbitMQ", "group": "back" },
+    { "sym": "Dk", "name": "Docker", "group": "back" },
+    { "sym": "Js", "name": "JavaScript", "group": "front" },
+    { "sym": "Re", "name": "React", "group": "front" },
+    { "sym": "Vi", "name": "Vite", "group": "front" },
+    { "sym": "Cp", "name": "Capacitor", "group": "front" },
+    { "sym": "Lf", "name": "Leaflet", "group": "front" },
+    { "sym": "Gt", "name": "Git", "group": "front" }
+  ],
+  "stats": [
+    { "label": "commits", "value": 217 },
+    { "label": "repos", "value": 5 },
+    { "label": "projects", "value": 4 },
+    { "label": "active days", "value": 16 },
+    { "label": "streak", "value": 12 }
+  ],
+  "languages": [
+    { "name": "Java", "bytes": 1033903 },
+    { "name": "JavaScript", "bytes": 777517 },
+    { "name": "CSS", "bytes": 294197 },
+    { "name": "HTML", "bytes": 28177 },
+    { "name": "Other", "bytes": 21740 }
+  ],
+  "contributions": {
+    "2026-10-17": 1, "2026-11-09": 1, "2026-11-14": 1, "2026-11-15": 2,
+    "2026-12-06": 18, "2026-12-07": 14, "2026-12-08": 14, "2026-12-09": 31,
+    "2026-12-10": 6, "2026-12-11": 25, "2026-12-12": 10, "2026-12-13": 2,
+    "2026-12-14": 50, "2026-12-15": 32, "2026-12-16": 9, "2026-12-17": 1
+  },
+  "projects": [
+    { "name": "tamla-yelp", "title": "Tamla", "desc": ["Places & reviews app: web + Android,", "maps, photos, deployed on Render + Neon"], "tags": ["Spring Boot", "React", "Capacitor"], "status": "private" },
+    { "name": "sharabara", "title": "Sharabara", "desc": ["Multi-store marketplace: buyer app", "plus staff app for admins and workers"], "tags": ["Java 21", "Redis", "RabbitMQ"], "status": "private" },
+    { "name": "gamezona", "title": "Game Zona", "desc": ["PC club / PlayStation booking:", "backend, client app, admin panel"], "tags": ["Spring Boot", "React", "Vite"], "status": "private" },
+    { "name": "java-quiz", "title": "java-quiz", "desc": ["Java core in 26 topics:", "tests and flashcards in the browser"], "tags": ["JavaScript", "HTML", "CSS"], "status": "public" }
+  ]
+}

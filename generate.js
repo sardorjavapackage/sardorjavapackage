@@ -1,0 +1,300 @@
+// Profil README uchun animatsiyali SVG'larni yaratadi: node generate.js
+// Ma'lumotlar data.json va avatar-grid.json'da. Har bir bo'lim dark/light nusxada chiqadi.
+const fs = require('fs');
+const path = require('path');
+
+const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'data.json'), 'utf8'));
+const avatar = JSON.parse(fs.readFileSync(path.join(__dirname, 'avatar-grid.json'), 'utf8'));
+const OUT = path.join(__dirname, 'assets');
+fs.mkdirSync(OUT, { recursive: true });
+
+const W = 860;
+const FONT = "ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, monospace";
+
+const THEMES = {
+  dark: {
+    bg: '#0d1117', border: '#21262d', text: '#e6edf3', muted: '#7d8590',
+    lv: ['#161b22', '#4a0e12', '#8b1a20', '#d42a31', '#ff4545'], accent: '#ff4545', other: '#30363d',
+  },
+  light: {
+    bg: '#ffffff', border: '#d0d7de', text: '#1f2328', muted: '#656d76',
+    lv: ['#ebedf0', '#ffcdcd', '#ff8a8a', '#e5484d', '#b3131b'], accent: '#cf222e', other: '#afb8c1',
+  },
+};
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const f2 = (n) => Number(n.toFixed(2));
+
+function rng(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function svg(t, h, body, title) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(title)}">
+<title>${esc(title)}</title>
+<style>
+text{font-family:${FONT};fill:${t.text}}
+.m{fill:${t.muted}}.a{fill:${t.accent}}
+.on{opacity:0;animation:on .4s ease-out forwards}
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1) forwards}
+.up{opacity:0;animation:up .5s ease-out forwards}
+.blink{animation:blink 1s steps(1) infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes on{to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
+</style>
+<rect width="${W}" height="${h}" rx="10" fill="${t.bg}" stroke="${t.border}"/>
+${body}
+</svg>
+`;
+}
+
+const d = (s) => `style="animation-delay:${f2(s)}s"`;
+const sq = (x, y, s, fill, cls = '', delay = null) =>
+  `<rect x="${f2(x)}" y="${f2(y)}" width="${s}" height="${s}" rx="2" fill="${fill}"${cls ? ` class="${cls}"` : ''}${delay !== null ? ' ' + d(delay) : ''}/>`;
+
+function label(t, x, y, name, extra = '') {
+  return `<rect x="${x}" y="${y - 10}" width="10" height="10" rx="2" fill="${t.accent}"/>
+<text x="${x + 18}" y="${y}" font-size="14" font-weight="700">${esc(name)}</text>${extra ? `<text x="${x + 18 + name.length * 8.4 + 14}" y="${y}" font-size="12" class="m">${esc(extra)}</text>` : ''}`;
+}
+
+// ---------- 5x7 piksel shrift ----------
+const GLYPH = {
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+};
+
+// ---------- 1. header ----------
+function header(t) {
+  const H = 268, r = rng(7), out = [];
+  // avatar: rasm piksellarga aylanadi
+  const P = 9, AX = 26, AY = 26;
+  avatar.forEach((row, y) => row.forEach((v, x) => {
+    out.push(sq(AX + x * P, AY + y * P, P - 1, t.lv[v], 'pop', r() * 1.3));
+  }));
+
+  // ism: contribution kataklari, chapdan o'ngga yonadi
+  const C = 13, NX = 272, NY = 26, cols = Math.floor((W - NX - 20) / C), rows = 9;
+  const lit = new Set();
+  [...data.name].forEach((ch, i) => GLYPH[ch].forEach((line, gy) => [...line].forEach((c, gx) => {
+    if (c === '#') lit.add(`${1 + i * 6 + gx},${1 + gy}`);
+  })));
+  for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) {
+    const on = lit.has(`${x},${y}`);
+    const base = t.lv[on ? 0 : (r() < 0.05 ? 1 : 0)];
+    out.push(sq(NX + x * C, NY + y * C, C - 2, base));
+    if (on) out.push(sq(NX + x * C, NY + y * C, C - 2, t.lv[r() < 0.8 ? 4 : 3], 'pop', 0.5 + x * 0.045 + r() * 0.12));
+  }
+
+  // tagline yozilib chiqadi
+  const TY = 176, tag = data.tagline, tw = tag.length * 9.65;
+  out.push(`<clipPath id="tc"><rect x="${NX}" y="${TY - 18}" height="26" width="0"><animate attributeName="width" from="0" to="${f2(tw + 4)}" begin="1.9s" dur="1.5s" fill="freeze"/></rect></clipPath>`);
+  out.push(`<text x="${NX}" y="${TY}" font-size="16" font-weight="600" clip-path="url(#tc)">${esc(tag)}</text>`);
+  out.push(`<rect x="${NX}" y="${TY - 14}" width="9" height="17" fill="${t.accent}" class="blink" opacity="0"><animate attributeName="opacity" to="1" begin="1.9s" dur=".01s" fill="freeze"/><animate attributeName="x" from="${NX}" to="${f2(NX + tw + 4)}" begin="1.9s" dur="1.5s" fill="freeze"/></rect>`);
+  out.push(`<g class="on" ${d(3.4)}><rect x="${NX}" y="${TY + 20}" width="9" height="9" rx="2" fill="${t.accent}" class="pulse"/><text x="${NX + 18}" y="${TY + 29}" font-size="13" class="m">${esc(data.subline)}</text></g>`);
+  out.push(`<text x="${NX}" y="${TY + 62}" font-size="12" class="m on" ${d(3.6)}>github.com/<tspan class="a">${esc(data.login)}</tspan></text>`);
+  return svg(t, H, out.join('\n'), `${data.fullName}: ${data.tagline}`);
+}
+
+// ---------- 2. about (git log) ----------
+function about(t) {
+  const L = 34, H = 78 + data.about.length * L, out = [];
+  out.push(label(t, 26, 36, 'about', '$ git log --oneline --graph'));
+  out.push(`<line x1="38" y1="62" x2="38" y2="${H - 26}" stroke="${t.lv[2]}" stroke-width="2" class="on" ${d(0.2)}/>`);
+  data.about.forEach((c, i) => {
+    const y = 76 + i * L, dl = 0.3 + i * 0.28;
+    let x = 66;
+    const parts = [`<rect x="32" y="${y - 10}" width="12" height="12" rx="2" fill="${i === 0 ? t.accent : t.lv[3]}"/>`];
+    parts.push(`<text x="${x}" y="${y}" font-size="13" class="a">${c.hash}</text>`);
+    x += 7 * 7.8 + 12;
+    if (c.head) {
+      const s = '(HEAD -> main)';
+      parts.push(`<text x="${x}" y="${y}" font-size="13" font-weight="700" class="a">${esc(s)}</text>`);
+      x += s.length * 7.8 + 10;
+    }
+    parts.push(`<text x="${x}" y="${y}" font-size="13">${esc(c.msg)}</text>`);
+    parts.push(`<text x="${W - 26}" y="${y}" font-size="12" text-anchor="end" class="m">${esc(c.when)}</text>`);
+    out.push(`<g class="up" ${d(dl)}>${parts.join('')}</g>`);
+  });
+  return svg(t, H, out.join('\n'), 'About: git log');
+}
+
+// ---------- 3. stack ----------
+function stack(t) {
+  const per = 6, G = 12, TW = (W - 52 - G * (per - 1)) / per, TH = 96;
+  const rows = Math.ceil(data.stack.length / per), H = 64 + rows * (TH + G) + 10, out = [];
+  out.push(label(t, 26, 36, 'stack', 'periodic table of things I use'));
+  data.stack.forEach((s, i) => {
+    const x = 26 + (i % per) * (TW + G), y = 58 + Math.floor(i / per) * (TH + G);
+    const back = s.group === 'back';
+    out.push(`<g class="pop" ${d(0.2 + i * 0.09)}>
+<rect x="${f2(x)}" y="${y}" width="${f2(TW)}" height="${TH}" rx="8" fill="${back ? t.lv[1] : t.bg}" fill-opacity="${back ? 0.55 : 1}" stroke="${back ? t.lv[3] : t.border}"/>
+<text x="${f2(x + 10)}" y="${y + 18}" font-size="10" class="m">${String(i + 1).padStart(2, '0')}</text>
+<rect x="${f2(x + TW - 18)}" y="${y + 9}" width="8" height="8" rx="2" fill="${back ? t.accent : t.lv[2]}"/>
+<text x="${f2(x + TW / 2)}" y="${y + 58}" font-size="30" font-weight="700" text-anchor="middle"${back ? ' class="a"' : ''}>${esc(s.sym)}</text>
+<text x="${f2(x + TW / 2)}" y="${y + 82}" font-size="11" text-anchor="middle" class="m">${esc(s.name)}</text>
+</g>`);
+  });
+  out.push(`<g class="on" ${d(1.4)}><rect x="${W - 196}" y="27" width="9" height="9" rx="2" fill="${t.accent}"/><text x="${W - 182}" y="36" font-size="11" class="m">backend</text><rect x="${W - 112}" y="27" width="9" height="9" rx="2" fill="${t.lv[2]}"/><text x="${W - 98}" y="36" font-size="11" class="m">frontend</text></g>`);
+  return svg(t, H, out.join('\n'), 'Tech stack');
+}
+
+// ---------- 4. stats + languages ----------
+function stats(t) {
+  const H = 300, out = [], S = 14, MAXQ = 11;
+  out.push(label(t, 26, 36, 'stats'));
+  const max = Math.max(...data.stats.map((s) => s.value));
+  const colW = 78, baseY = 238;
+  data.stats.forEach((s, i) => {
+    const n = Math.max(1, Math.round(MAXQ * Math.sqrt(s.value / max)));
+    const cx = 34 + i * colW;
+    for (let k = 0; k < n; k++) for (let c = 0; c < 3; c++) {
+      const lvl = k >= n - 1 ? 4 : k >= n - 3 ? 3 : 2;
+      out.push(sq(cx + c * S, baseY - (k + 1) * S, S - 2, t.lv[lvl], 'pop', 0.3 + i * 0.15 + k * 0.06));
+    }
+    out.push(`<text x="${cx + 20}" y="${baseY - n * S - 10}" font-size="16" font-weight="700" text-anchor="middle" class="on" ${d(0.4 + i * 0.15 + n * 0.06)}>${s.value.toLocaleString('en-US')}</text>`);
+    out.push(`<text x="${cx + 20}" y="${baseY + 22}" font-size="11" text-anchor="middle" class="m">${esc(s.label)}</text>`);
+  });
+
+  // languages: 10x10 vafli
+  const LX = 470, total = data.languages.reduce((a, l) => a + l.bytes, 0);
+  out.push(`<line x1="${LX - 24}" y1="56" x2="${LX - 24}" y2="${H - 30}" stroke="${t.border}"/>`);
+  out.push(label(t, LX, 36, 'languages', 'by bytes'));
+  const colors = [t.lv[4], t.lv[3], t.lv[2], t.lv[1], t.other];
+  let pcts = data.languages.map((l) => (l.bytes / total) * 100);
+  let cells = pcts.map((p) => Math.max(1, Math.floor(p)));
+  while (cells.reduce((a, b) => a + b, 0) < 100) {
+    const i = pcts.map((p, j) => p - cells[j]).reduce((bi, v, j, arr) => (v > arr[bi] ? j : bi), 0);
+    cells[i]++;
+  }
+  while (cells.reduce((a, b) => a + b, 0) > 100) cells[cells.indexOf(Math.max(...cells))]--;
+  const owner = []; cells.forEach((c, i) => { for (let k = 0; k < c; k++) owner.push(i); });
+  const WS = 19, WX = LX, WY = 58;
+  owner.forEach((o, k) => {
+    const x = k % 10, y = Math.floor(k / 10);
+    out.push(sq(WX + x * WS, WY + y * WS, WS - 3, colors[o], 'pop', 0.4 + (x + y) * 0.05));
+  });
+  data.languages.forEach((l, i) => {
+    const y = 76 + i * 34, x = WX + 10 * WS + 26;
+    out.push(`<g class="up" ${d(1.2 + i * 0.12)}><rect x="${x}" y="${y - 11}" width="12" height="12" rx="2" fill="${colors[i]}"/><text x="${x + 22}" y="${y}" font-size="13">${esc(l.name)}</text><text x="${W - 26}" y="${y}" font-size="13" font-weight="700" text-anchor="end">${pcts[i] < 1 ? '<1' : Math.round(pcts[i])}%</text></g>`);
+  });
+  return svg(t, H, out.join('\n'), 'Stats and languages');
+}
+
+// ---------- 5. streak (heatmap) ----------
+function streak(t) {
+  const WEEKS = 30, P = 18, S = 15, GX = 64, GY = 70, out = [];
+  const H = GY + 7 * P + 44;
+  const today = new Date(data.today + 'T00:00:00Z');
+  const end = new Date(today); end.setUTCDate(end.getUTCDate() + (6 - end.getUTCDay()));
+  const start = new Date(end); start.setUTCDate(start.getUTCDate() - (WEEKS * 7 - 1));
+  const lvl = (n) => (n === 0 ? 0 : n < 3 ? 1 : n < 10 ? 2 : n < 25 ? 3 : 4);
+  const iso = (dt) => dt.toISOString().slice(0, 10);
+
+  let total = 0, best = 0, run = 0, active = 0;
+  const all = [];
+  for (let dt = new Date(start); dt <= today; dt.setUTCDate(dt.getUTCDate() + 1)) {
+    const n = data.contributions[iso(dt)] || 0;
+    all.push(n); total += n; if (n) active++;
+    run = n ? run + 1 : 0; best = Math.max(best, run);
+  }
+  let cur = 0; for (let i = all.length - 1; i >= 0 && all[i]; i--) cur++;
+
+  out.push(label(t, 26, 36, 'streak', `last ${WEEKS} weeks`));
+  ['Mon', 'Wed', 'Fri'].forEach((nm, i) => out.push(`<text x="26" y="${GY + (1 + i * 2) * P + 12}" font-size="10" class="m">${nm}</text>`));
+  let lastMonth = -1;
+  for (let w = 0; w < WEEKS; w++) {
+    for (let dd = 0; dd < 7; dd++) {
+      const dt = new Date(start); dt.setUTCDate(dt.getUTCDate() + w * 7 + dd);
+      if (dd === 0 && dt.getUTCMonth() !== lastMonth && dt.getUTCDate() <= 7) {
+        lastMonth = dt.getUTCMonth();
+        out.push(`<text x="${GX + w * P}" y="${GY - 10}" font-size="10" class="m">${dt.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}</text>`);
+      }
+      if (dt > today) continue;
+      const n = data.contributions[iso(dt)] || 0;
+      const x = GX + w * P, y = GY + dd * P;
+      out.push(sq(x, y, S, t.lv[0]));
+      if (n) out.push(sq(x, y, S, t.lv[lvl(n)], 'pop', 0.2 + w * 0.05 + dd * 0.03));
+      if (iso(dt) === data.today) out.push(`<rect x="${x - 2}" y="${y - 2}" width="${S + 4}" height="${S + 4}" rx="3" fill="none" stroke="${t.accent}" stroke-width="1.5" class="pulse"/>`);
+    }
+  }
+  // legend
+  const LY = GY + 7 * P + 20;
+  out.push(`<text x="${GX}" y="${LY}" font-size="10" class="m">less</text>`);
+  t.lv.forEach((c, i) => out.push(sq(GX + 32 + i * 15, LY - 10, 11, c)));
+  out.push(`<text x="${GX + 32 + 5 * 15 + 4}" y="${LY}" font-size="10" class="m">more</text>`);
+
+  // yon panel
+  const BX = GX + WEEKS * P + 30, BW = W - BX - 26, items = [
+    [total, 'contributions'], [`${cur} days`, 'current streak'], [`${best} days`, 'longest streak'], [active, 'active days'],
+  ];
+  out.push(`<rect x="${BX}" y="${GY - 4}" width="${BW}" height="${7 * P + 4}" rx="8" fill="none" stroke="${t.border}"/>`);
+  items.forEach(([v, k], i) => {
+    const y = GY + 26 + i * 31;
+    out.push(`<g class="up" ${d(1.6 + i * 0.15)}><text x="${BX + 16}" y="${y}" font-size="17" font-weight="700"${i === 1 ? ' class="a"' : ''}>${esc(v)}</text><text x="${BX + BW - 14}" y="${y}" font-size="11" text-anchor="end" class="m">${esc(k)}</text></g>`);
+  });
+  return svg(t, H, out.join('\n'), `Contribution streak: ${total} contributions`);
+}
+
+// ---------- 6. projects ----------
+function projects(t) {
+  const G = 14, CW = (W - 52 - G) / 2, CH = 128, H = 60 + 2 * (CH + G) + 8, out = [];
+  out.push(label(t, 26, 36, 'projects', 'what I have built'));
+  data.projects.forEach((p, i) => {
+    const x = 26 + (i % 2) * (CW + G), y = 56 + Math.floor(i / 2) * (CH + G);
+    const tags = []; let tx = x + 18;
+    p.tags.forEach((tg) => {
+      const w = tg.length * 6.6 + 16;
+      tags.push(`<rect x="${f2(tx)}" y="${y + CH - 34}" width="${f2(w)}" height="20" rx="10" fill="${t.lv[1]}" fill-opacity=".6"/><text x="${f2(tx + w / 2)}" y="${y + CH - 20}" font-size="11" text-anchor="middle">${esc(tg)}</text>`);
+      tx += w + 8;
+    });
+    out.push(`<g class="up" ${d(0.3 + i * 0.2)}>
+<rect x="${f2(x)}" y="${y}" width="${f2(CW)}" height="${CH}" rx="8" fill="none" stroke="${t.border}"/>
+<rect x="${f2(x)}" y="${y + 14}" width="3" height="22" fill="${t.accent}"/>
+<text x="${f2(x + 18)}" y="${y + 31}" font-size="16" font-weight="700">${esc(p.title)}</text>
+<text x="${f2(x + CW - 16)}" y="${y + 30}" font-size="11" text-anchor="end" class="${p.status === 'public' ? 'a' : 'm'}">${esc(p.status)}</text>
+${p.desc.map((ln, k) => `<text x="${f2(x + 18)}" y="${y + 56 + k * 18}" font-size="12" class="m">${esc(ln)}</text>`).join('')}
+${tags.join('')}
+</g>`);
+  });
+  return svg(t, H, out.join('\n'), 'Projects');
+}
+
+// ---------- 7. footer (git push) ----------
+function footer(t) {
+  const H = 176, out = [], cmd = 'git push origin main', cw = cmd.length * 8.4;
+  out.push(`<text x="26" y="42" font-size="14" font-weight="700" class="a">$</text>`);
+  out.push(`<clipPath id="fc"><rect x="44" y="26" height="22" width="0"><animate attributeName="width" from="0" to="${f2(cw + 4)}" begin=".4s" dur="1.1s" fill="freeze"/></rect></clipPath>`);
+  out.push(`<text x="44" y="42" font-size="14" font-weight="700" clip-path="url(#fc)">${cmd}</text>`);
+  const lines = [
+    [`Enumerating objects: ${data.stats[0].value}, done.`, 'm'],
+    ['Writing objects: 100% (contribution squares)', 'm'],
+    [`To github.com/${data.login}`, 'm'],
+  ];
+  lines.forEach(([s, c], i) => out.push(`<text x="26" y="${70 + i * 19}" font-size="12" class="${c} on" ${d(1.7 + i * 0.25)}>${esc(s)}</text>`));
+  const BY = 132, N = 58, BS = (W - 52) / N;
+  for (let i = 0; i < N; i++) out.push(sq(26 + i * BS, BY, BS - 3, t.lv[0]));
+  for (let i = 0; i < N; i++) out.push(sq(26 + i * BS, BY, BS - 3, t.lv[i % 9 === 4 ? 4 : 3], 'on', 2.5 + i * 0.03));
+  out.push(`<text x="${W - 26}" y="${BY - 10}" font-size="12" font-weight="700" text-anchor="end" class="a on" ${d(4.3)}>   main -&gt; main  ✓ thanks for visiting</text>`);
+  return svg(t, H, out.join('\n'), 'git push origin main');
+}
+
+const sections = { header, about, stack, stats, streak, projects, footer };
+for (const [name, fn] of Object.entries(sections)) {
+  for (const [tn, t] of Object.entries(THEMES)) {
+    fs.writeFileSync(path.join(OUT, `${name}-${tn}.svg`), fn(t));
+  }
+}
+console.log('OK:', Object.keys(sections).length * 2, 'SVG ->', OUT);
