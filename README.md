@@ -8,6 +8,8 @@
   <img src="assets/about-light.svg" width="100%" alt="about">
 </picture>
 
+<p align="center"><a href="https://www.instagram.com/sardor_farxodovich/">Instagram</a> · <a href="https://t.me/sardor_farxodovich">Telegram</a> · <a href="https://github.com/sardorjavapackage">GitHub</a></p>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
   <img src="assets/stack-light.svg" width="100%" alt="stack">

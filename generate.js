@@ -110,9 +110,17 @@ function header(t) {
 
 // ---------- 2. about (git log) ----------
 function about(t) {
-  const L = 34, H = 78 + data.about.length * L, out = [];
+  const L = 34, soc = data.socials || [], H = 78 + data.about.length * L + (soc.length ? 62 : 0), out = [];
+  if (soc.length) {
+    const sy = 78 + data.about.length * L, sw = (W - 52 - 12 * (soc.length - 1)) / soc.length;
+    out.push(`<line x1="26" y1="${sy - 6}" x2="${W - 26}" y2="${sy - 6}" stroke="${t.border}"/>`);
+    soc.forEach((s, i) => {
+      const x = 26 + i * (sw + 12);
+      out.push(`<g class="pop" ${d(2.4 + i * 0.15)}><rect x="${f2(x)}" y="${sy + 6}" width="${f2(sw)}" height="36" rx="8" fill="none" stroke="${t.lv[3]}"/><rect x="${f2(x + 14)}" y="${sy + 18}" width="12" height="12" rx="2" fill="${t.accent}"/><text x="${f2(x + 36)}" y="${sy + 29}" font-size="13" font-weight="700">${esc(s.name)}</text><text x="${f2(x + sw - 14)}" y="${sy + 29}" font-size="11" text-anchor="end" class="m">${esc(s.handle)}</text></g>`);
+    });
+  }
   out.push(label(t, 26, 36, 'about', '$ git log --oneline --graph'));
-  out.push(`<line x1="38" y1="62" x2="38" y2="${H - 26}" stroke="${t.lv[2]}" stroke-width="2" class="on" ${d(0.2)}/>`);
+  out.push(`<line x1="38" y1="62" x2="38" y2="${70 + (data.about.length - 1) * L}" stroke="${t.lv[2]}" stroke-width="2" class="on" ${d(0.2)}/>`);
   data.about.forEach((c, i) => {
     const y = 76 + i * L, dl = 0.3 + i * 0.28;
     let x = 66;
