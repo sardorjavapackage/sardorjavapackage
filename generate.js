@@ -22,11 +22,10 @@ const THEMES = {
   },
 };
 
-// Har bir bo'lim T soniyada: quriladi -> turadi -> so'nadi -> qaytadan quriladi (cheksiz)
-const T = 10;
-// SMIL "yozilish" effekti, siklga mos: b soniyada boshlanadi, td soniya yoziladi
+// Animatsiya profil ochilganda bir marta o'ynaydi, keyin hammasi joyida qoladi
+// SMIL "yozilish" effekti, bir marta: b soniyada boshlanadi, td soniya yoziladi
 const typeAnim = (attr, from, to, b, td) =>
-  `<animate attributeName="${attr}" values="${from};${from};${to};${to};${from};${from}" keyTimes="0;${f2(b / T)};${f2((b + td) / T)};0.88;0.93;1" dur="${T}s" repeatCount="indefinite"/>`;
+  `<animate attributeName="${attr}" from="${from}" to="${to}" begin="${f2(b)}s" dur="${f2(td)}s" fill="freeze"/>`;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const f2 = (n) => Number(n.toFixed(2));
@@ -46,15 +45,15 @@ function svg(t, h, body, title, css = '') {
 <style>
 text{font-family:${FONT};fill:${t.text}}
 .m{fill:${t.muted}}.a{fill:${t.accent}}
-.on{animation:on ${T}s ease-out infinite both}
-.pop{transform-box:fill-box;transform-origin:center;animation:pop ${T}s ease-out infinite both}
-.up{animation:up ${T}s ease-out infinite both}
-.blink{animation:blink 1s steps(1) infinite}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
-.tw{animation:tw 2.6s ease-in-out infinite both}
-@keyframes on{0%{opacity:0}4%,88%{opacity:1}93%,100%{opacity:0}}
-@keyframes pop{0%{opacity:0;transform:scale(.2)}3%{opacity:1;transform:scale(1.25)}5%,88%{opacity:1;transform:scale(1)}93%,100%{opacity:0;transform:scale(.2)}}
-@keyframes up{0%{opacity:0;transform:translateY(10px)}5%,88%{opacity:1;transform:none}93%,100%{opacity:0;transform:translateY(-8px)}}
+.on{animation:on .4s ease-out both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .5s ease-out both}
+.up{animation:up .5s ease-out both}
+.blink{animation:blink 1s steps(1) 4}
+.pulse{animation:pulse 1.6s ease-in-out 3}
+.tw{animation:tw 2.6s ease-in-out both}
+@keyframes on{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes blink{50%{opacity:0}}
 @keyframes pulse{50%{opacity:.35}}
 @keyframes tw{0%,100%{opacity:0}50%{opacity:1}}
@@ -68,10 +67,10 @@ ${body}
 }
 
 const d = (s) => `style="animation-delay:${f2(s)}s"`;
-// doimiy miltillovchi katak (yonib-o'chadi)
+// bir marta yonib-o'chadigan katak
 const twk = (x, y, s, fill, delay, dur) =>
   `<rect x="${f2(x)}" y="${f2(y)}" width="${s}" height="${s}" rx="2" fill="${fill}" class="tw" style="animation-delay:${f2(delay)}s;animation-duration:${f2(dur)}s"/>`;
-// sikl bilan birga ko'rinadigan guruh: ichidagi doimiy effektlar bo'lim so'nganda yo'qoladi
+// bo'lim qurilgach ko'rinadigan guruh: ichidagi effektlar bir marta o'tadi
 const live = (delay, inner) => `<g class="on" ${d(delay)}>${inner}</g>`;
 const sq = (x, y, s, fill, cls = '', delay = null) =>
   `<rect x="${f2(x)}" y="${f2(y)}" width="${s}" height="${s}" rx="2" fill="${fill}"${cls ? ` class="${cls}"` : ''}${delay !== null ? ' ' + d(delay) : ''}/>`;
@@ -135,8 +134,8 @@ function header(t) {
   out.push(`<g class="on" ${d(1.9)}><rect x="${NX}" y="${TY - 14}" width="9" height="17" fill="${t.accent}" class="blink">${typeAnim('x', NX, f2(NX + tw + 4), 1.9, 1.5)}</rect></g>`);
   out.push(`<g class="on" ${d(3.4)}><rect x="${NX}" y="${TY + 20}" width="9" height="9" rx="2" fill="${t.accent}" class="pulse"/><text x="${NX + 18}" y="${TY + 29}" font-size="13" class="m">${esc(data.subline)}</text></g>`);
   out.push(`<text x="${NX}" y="${TY + 62}" font-size="12" class="m on" ${d(3.6)}>github.com/<tspan class="a">${esc(data.login)}</tspan></text>`);
-  const css = `.scan{animation:scan 2.8s linear infinite}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(${AS - P * 2}px)}}
-.sweep{animation:sweep 3.2s ease-in-out infinite}@keyframes sweep{from{transform:translateX(-${C * 3}px)}to{transform:translateX(${cols * C}px)}}`;
+  const css = `.scan{animation:scan 2.8s linear both}@keyframes scan{0%{transform:translateY(0);opacity:1}85%{opacity:1}100%{transform:translateY(${AS - P * 2}px);opacity:0}}
+.sweep{animation:sweep 3.2s ease-in-out both}@keyframes sweep{from{transform:translateX(-${C * 3}px)}to{transform:translateX(${cols * C}px)}}`;
   return svg(t, H, out.join('\n'), `${data.fullName}: ${data.tagline}`, css);
 }
 
@@ -172,7 +171,7 @@ function about(t) {
   const len = (data.about.length - 1) * L;
   out.push(live(2.4, `<rect x="31" y="62" width="14" height="14" rx="3" fill="${t.spark}" class="drop"/>
 <rect x="28" y="${76 - 13}" width="20" height="18" rx="4" fill="none" stroke="${t.accent}" stroke-width="1.5" class="pulse"/>`));
-  const css = `.drop{animation:drop 2.2s ease-in infinite}@keyframes drop{0%{transform:translateY(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(${len}px);opacity:0}}`;
+  const css = `.drop{animation:drop 2.2s ease-in both}@keyframes drop{0%{transform:translateY(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(${len}px);opacity:0}}`;
   return svg(t, H, out.join('\n'), 'About: git log', css);
 }
 
@@ -200,7 +199,7 @@ function stack(t) {
     return `<rect x="${f2(x)}" y="${y}" width="${f2(TW)}" height="${TH}" rx="8" fill="${t.accent}" fill-opacity=".1" stroke="${t.accent}" stroke-width="2" class="glow" style="animation-delay:${f2(i * step)}s"/>`;
   }).join('');
   out.push(live(1.6, glow));
-  const css = `.glow{animation:glow ${f2(n * step)}s linear infinite both}@keyframes glow{0%{opacity:0}${f2(100 / n)}%{opacity:1}${f2(300 / n)}%,100%{opacity:0}}`;
+  const css = `.glow{animation:glow ${f2(n * step)}s linear both}@keyframes glow{0%{opacity:0}${f2(100 / n)}%{opacity:1}${f2(300 / n)}%,100%{opacity:0}}`;
   return svg(t, H, out.join('\n'), 'Tech stack', css);
 }
 
@@ -251,7 +250,7 @@ function stats(t) {
     const y = 76 + i * 34, x = WX + 10 * WS + 26;
     out.push(`<g class="up" ${d(1.2 + i * 0.12)}><rect x="${x}" y="${y - 11}" width="12" height="12" rx="2" fill="${colors[i]}"/><text x="${x + 22}" y="${y}" font-size="13">${esc(l.name)}</text><text x="${W - 26}" y="${y}" font-size="13" font-weight="700" text-anchor="end">${pcts[i] < 1 ? '<1' : Math.round(pcts[i])}%</text></g>`);
   });
-  const css = `.tw{fill-opacity:.55}.wave{animation:wave 3s ease-in-out infinite both}@keyframes wave{0%,30%,100%{opacity:0}15%{opacity:.6}}`;
+  const css = `.tw{fill-opacity:.55}.wave{animation:wave 3s ease-in-out both}@keyframes wave{0%,30%,100%{opacity:0}15%{opacity:.6}}`;
   return svg(t, H, out.join('\n'), 'Stats and languages', css);
 }
 
@@ -315,7 +314,7 @@ function streak(t) {
     const y = GY + 26 + i * 31;
     out.push(`<g class="up" ${d(1.6 + i * 0.15)}><text x="${BX + 16}" y="${y}" font-size="17" font-weight="700"${i === 1 ? ' class="a"' : ''}>${esc(v)}</text><text x="${BX + BW - 14}" y="${y}" font-size="11" text-anchor="end" class="m">${esc(k)}</text></g>`);
   });
-  const css = `.sweep{animation:sweep 3.5s linear infinite}@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(${(WEEKS + 2) * P}px)}}`;
+  const css = `.sweep{animation:sweep 3.5s linear both}@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(${(WEEKS + 2) * P}px)}}`;
   return svg(t, H, out.join('\n'), `Contribution streak: ${total} contributions`, css);
 }
 
@@ -342,7 +341,7 @@ ${tags.join('')}
     // karta chetidan yorug'lik yuguradi, chap chiziq urib turadi
     out.push(live(1.2 + i * 0.2, `<rect x="${f2(x + 8)}" y="${y - 1}" width="60" height="2" rx="1" fill="${t.accent}" class="run" style="animation-delay:${f2(i * 0.6)}s"/><rect x="${f2(x + 8)}" y="${y + CH - 1}" width="60" height="2" rx="1" fill="${t.accent}" class="run" style="animation-delay:${f2(i * 0.6 + 1.5)}s"/><rect x="${f2(x)}" y="${y + 14}" width="3" height="22" fill="${t.spark}" class="pulse"/>`));
   });
-  const css = `.run{animation:run 3s ease-in-out infinite both}@keyframes run{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(${f2(CW - 76)}px);opacity:0}}`;
+  const css = `.run{animation:run 3s ease-in-out both}@keyframes run{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(${f2(CW - 76)}px);opacity:0}}`;
   return svg(t, H, out.join('\n'), 'Projects', css);
 }
 
