@@ -20,6 +20,7 @@ jobs:
       - run: node update.js && node generate.js
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
       - name: O'zgarish bo'lsa push qilish
         run: |
           git add data.json assets
