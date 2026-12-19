@@ -139,6 +139,12 @@ function header(t) {
   return svg(t, H, out.join('\n'), `${data.fullName}: ${data.tagline}`, css);
 }
 
+// "3d ago" kabi vaqt: data.today'ga nisbatan hisoblanadi
+function ago(date) {
+  const n = Math.round((Date.parse(data.today) - Date.parse(date)) / 864e5);
+  return n < 1 ? 'today' : n < 7 ? `${n}d ago` : n < 30 ? `${Math.floor(n / 7)}w ago` : n < 365 ? `${Math.floor(n / 30)}mo ago` : `${Math.floor(n / 365)}y ago`;
+}
+
 // ---------- 2. about (git log) ----------
 function about(t) {
   const L = 34, soc = data.socials || [], H = 78 + data.about.length * L + (soc.length ? 62 : 0), out = [];
@@ -164,7 +170,7 @@ function about(t) {
       x += s.length * 7.8 + 10;
     }
     parts.push(`<text x="${x}" y="${y}" font-size="13">${esc(c.msg)}</text>`);
-    parts.push(`<text x="${W - 26}" y="${y}" font-size="12" text-anchor="end" class="m">${esc(c.when)}</text>`);
+    parts.push(`<text x="${W - 26}" y="${y}" font-size="12" text-anchor="end" class="m">${esc(c.when || ago(c.date))}</text>`);
     out.push(`<g class="up" ${d(dl)}>${parts.join('')}</g>`);
   });
   // graf chizig'i bo'ylab commit nuri pastga yuguradi, HEAD esa urib turadi
@@ -271,7 +277,8 @@ function streak(t) {
     all.push(n); total += n; if (n) active++;
     run = n ? run + 1 : 0; best = Math.max(best, run);
   }
-  let cur = 0; for (let i = all.length - 1; i >= 0 && all[i]; i--) cur++;
+  // bugun hali commit bo'lmasa, streak uzilgan hisoblanmaydi
+  let cur = 0; for (let i = all.length - (all[all.length - 1] ? 1 : 2); i >= 0 && all[i]; i--) cur++;
 
   out.push(label(t, 26, 36, 'streak', `last ${WEEKS} weeks`));
   ['Mon', 'Wed', 'Fri'].forEach((nm, i) => out.push(`<text x="26" y="${GY + (1 + i * 2) * P + 12}" font-size="10" class="m">${nm}</text>`));

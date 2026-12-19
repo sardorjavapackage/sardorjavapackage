@@ -4,7 +4,7 @@
   "login": "sardorjavapackage",
   "tagline": "Java backend developer · Spring Boot · React",
   "subline": "Uzbekistan · master's student · open to opportunities",
-  "today": "2026-12-17",
+  "today": "2026-12-20",
   "about": [
     {
       "hash": "a17f2c9",
@@ -20,27 +20,31 @@
     {
       "hash": "6c1d8e0",
       "msg": "ship Tamla: places & reviews app (web + Android)",
-      "when": "1w ago"
+      "repo": "tamla-yelp",
+      "date": "2026-12-11"
     },
     {
       "hash": "f3b9a71",
       "msg": "ship Sharabara: multi-store marketplace + staff app",
-      "when": "1w ago"
+      "repo": "sharabara",
+      "date": "2026-12-17"
     },
     {
       "hash": "2d7e5c4",
       "msg": "ship Game Zona: PC club / PlayStation booking",
-      "when": "1d ago"
+      "repo": "gamezona",
+      "date": "2026-12-19"
     },
     {
       "hash": "84ac0f2",
       "msg": "write java-quiz: 26 Java core topics as tests",
-      "when": "1w ago"
+      "repo": "java-quiz",
+      "date": "2026-12-10"
     },
     {
       "hash": "0b5e6a3",
       "msg": "init: learning every day, one commit at a time",
-      "when": "2mo ago"
+      "date": "2026-10-16"
     }
   ],
   "stack": [
@@ -107,12 +111,12 @@
   ],
   "stats": [
     {
-      "label": "commits",
-      "value": 217
+      "label": "contribs",
+      "value": 261
     },
     {
       "label": "repos",
-      "value": 5
+      "value": 6
     },
     {
       "label": "projects",
@@ -120,52 +124,56 @@
     },
     {
       "label": "active days",
-      "value": 16
+      "value": 20
     },
     {
       "label": "streak",
-      "value": 12
+      "value": 15
     }
   ],
   "languages": [
     {
       "name": "Java",
-      "bytes": 1033903
+      "bytes": 1090075
     },
     {
       "name": "JavaScript",
-      "bytes": 777517
+      "bytes": 846044
     },
     {
       "name": "CSS",
-      "bytes": 294197
+      "bytes": 314618
     },
     {
       "name": "HTML",
-      "bytes": 28177
+      "bytes": 28297
     },
     {
       "name": "Other",
-      "bytes": 21740
+      "bytes": 28921
     }
   ],
   "contributions": {
-    "2026-10-17": 1,
-    "2026-11-09": 1,
+    "2026-10-16": 1,
+    "2026-10-18": 2,
+    "2026-11-09": 2,
     "2026-11-14": 1,
     "2026-11-15": 2,
-    "2026-12-06": 18,
+    "2026-12-06": 17,
     "2026-12-07": 14,
     "2026-12-08": 14,
     "2026-12-09": 31,
     "2026-12-10": 6,
-    "2026-12-11": 25,
+    "2026-12-11": 24,
     "2026-12-12": 10,
     "2026-12-13": 2,
     "2026-12-14": 50,
     "2026-12-15": 32,
-    "2026-12-16": 9,
-    "2026-12-17": 1
+    "2026-12-16": 10,
+    "2026-12-17": 9,
+    "2026-12-18": 5,
+    "2026-12-19": 27,
+    "2026-12-20": 2
   },
   "projects": [
     {
