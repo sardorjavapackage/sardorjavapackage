@@ -5,28 +5,33 @@ const path = require('path');
 const FILE = path.join(__dirname, 'data.json');
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 
-const QUERY = `query($login:String!){
+const QUERY = `query($login:String!,$from:DateTime!,$to:DateTime!){
   viewer{login}
   user(login:$login){
-    contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}
+    contributionsCollection(from:$from,to:$to){contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}
     repositories(first:100,ownerAffiliations:OWNER,isFork:false){
       totalCount nodes{name pushedAt languages(first:20){edges{size node{name}}}}
     }
   }
 }`;
 
+// Kun Toshkent vaqti (UTC+5) bo'yicha: Action serveri UTC'da ishlaydi va bugunni kech ko'radi
+const today = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
+const to = `${today}T23:59:59Z`;
+const from = new Date(Date.parse(`${today}T00:00:00Z`) - 364 * 864e5).toISOString();
+
 async function main() {
   const res = await fetch('https://api.github.com/graphql', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: QUERY, variables: { login: data.login } }),
+    body: JSON.stringify({ query: QUERY, variables: { login: data.login, from, to } }),
   });
   const json = await res.json();
   if (!res.ok || json.errors || !json.data.user) throw new Error(`GitHub API ${res.status}: ${JSON.stringify(json.errors || json)}`);
   const { viewer, user } = json.data;
 
   const cal = user.contributionsCollection.contributionCalendar;
-  const days = cal.weeks.flatMap((w) => w.contributionDays);
+  const days = cal.weeks.flatMap((w) => w.contributionDays).filter((d) => d.date <= today);
   // Yopiq repolardagi contributionlar yashirilsa, son keskin kamayadi: noto'g'ri raqam yozmaymiz
   const old = Object.entries(data.contributions).filter(([d]) => d >= days[0].date).reduce((a, [, n]) => a + n, 0);
   if (cal.totalContributions < old * 0.8) throw new Error(`Contributionlar soni shubhali: ${cal.totalContributions} (avval ${old})`);
