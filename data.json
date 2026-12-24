@@ -4,7 +4,7 @@
   "login": "sardorjavapackage",
   "tagline": "Java backend developer · Spring Boot · React",
   "subline": "Uzbekistan · master's student · open to opportunities",
-  "today": "2026-12-24",
+  "today": "2026-12-25",
   "about": [
     {
       "hash": "a17f2c9",
@@ -128,7 +128,7 @@
     },
     {
       "label": "streak",
-      "value": 18
+      "value": 0
     }
   ],
   "languages": [
