@@ -14,11 +14,13 @@ const FONT = "ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, m
 const THEMES = {
   dark: {
     bg: '#0d1117', border: '#21262d', text: '#e6edf3', muted: '#7d8590',
-    lv: ['#161b22', '#4a0e12', '#8b1a20', '#d42a31', '#ff4545'], accent: '#ff4545', other: '#30363d', spark: '#ffb0b0',
+    lv: ['#161b22', '#4a0e12', '#8b1a20', '#d42a31', '#ff4545'], accent: '#ff4545', spark: '#ffb0b0',
+    langs: ['#ff4545', '#c2262d', '#7d161c', '#ffb0b0', '#484f58'],
   },
   light: {
     bg: '#ffffff', border: '#d0d7de', text: '#1f2328', muted: '#656d76',
-    lv: ['#ebedf0', '#ffcdcd', '#ff8a8a', '#e5484d', '#b3131b'], accent: '#cf222e', other: '#afb8c1', spark: '#ff6b70',
+    lv: ['#ebedf0', '#ffcdcd', '#ff8a8a', '#e5484d', '#b3131b'], accent: '#cf222e', spark: '#ff6b70',
+    langs: ['#b3131b', '#e5484d', '#ff9a9a', '#5c0a10', '#afb8c1'],
   },
 };
 
@@ -58,7 +60,7 @@ text{font-family:${FONT};fill:${t.text}}
 @keyframes pulse{50%{opacity:.35}}
 @keyframes tw{0%,100%{opacity:0}50%{opacity:1}}
 ${css}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}.fx{display:none}}
 </style>
 <rect width="${W}" height="${h}" rx="10" fill="${t.bg}" stroke="${t.border}"/>
 ${body}
@@ -71,7 +73,7 @@ const d = (s) => `style="animation-delay:${f2(s)}s"`;
 const twk = (x, y, s, fill, delay, dur) =>
   `<rect x="${f2(x)}" y="${f2(y)}" width="${s}" height="${s}" rx="2" fill="${fill}" class="tw" style="animation-delay:${f2(delay)}s;animation-duration:${f2(dur)}s"/>`;
 // bo'lim qurilgach ko'rinadigan guruh: ichidagi effektlar bir marta o'tadi
-const live = (delay, inner) => `<g class="on" ${d(delay)}>${inner}</g>`;
+const live = (delay, inner) => `<g class="on fx" ${d(delay)}>${inner}</g>`;
 const sq = (x, y, s, fill, cls = '', delay = null) =>
   `<rect x="${f2(x)}" y="${f2(y)}" width="${s}" height="${s}" rx="2" fill="${fill}"${cls ? ` class="${cls}"` : ''}${delay !== null ? ' ' + d(delay) : ''}/>`;
 
@@ -211,50 +213,64 @@ function stack(t) {
 
 // ---------- 4. stats + languages ----------
 function stats(t) {
-  const H = 300, out = [], S = 14, MAXQ = 11;
-  out.push(label(t, 26, 36, 'stats'));
-  const max = Math.max(...data.stats.map((s) => s.value));
-  const colW = 78, baseY = 238;
-  data.stats.forEach((s, i) => {
-    const n = Math.max(1, Math.round(MAXQ * Math.sqrt(s.value / max)));
-    const cx = 34 + i * colW;
-    const fx = [];
-    for (let k = 0; k < n; k++) for (let c = 0; c < 3; c++) {
-      const lvl = k >= n - 1 ? 4 : k >= n - 3 ? 3 : 2;
-      out.push(sq(cx + c * S, baseY - (k + 1) * S, S - 2, t.lv[lvl], 'pop', 0.3 + i * 0.15 + k * 0.06));
-      // ustun bo'ylab pastdan tepaga yorug'lik ko'tariladi
-      fx.push(twk(cx + c * S, baseY - (k + 1) * S, S - 2, t.spark, i * 0.25 + k * 0.12, 2.4));
-    }
-    out.push(live(1.6 + i * 0.15, fx.join('')));
-    out.push(`<text x="${cx + 20}" y="${baseY - n * S - 10}" font-size="16" font-weight="700" text-anchor="middle" class="on" ${d(0.4 + i * 0.15 + n * 0.06)}>${s.value.toLocaleString('en-US')}</text>`);
-    out.push(`<text x="${cx + 20}" y="${baseY + 22}" font-size="11" text-anchor="middle" class="m">${esc(s.label)}</text>`);
+  const H = 284, TOP = 58, out = [];
+  // yuqorida raqamlar, pastda kunlik commitlar: har ustun bir kun, hammasi bitta o'lchovda
+  const DAYS = 28, ROWS = 10, S = 14, GX = 26, GY = 105;
+  const now = Date.parse(data.today + 'T00:00:00Z');
+  const days = Array.from({ length: DAYS }, (_, i) => {
+    const dt = new Date(now - (DAYS - 1 - i) * 864e5);
+    return { dt, n: data.contributions[dt.toISOString().slice(0, 10)] || 0 };
   });
+  const max = Math.max(1, ...days.map((q) => q.n));
+  const unit = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((u) => max / u <= ROWS) || Math.ceil(max / ROWS);
+  out.push(label(t, GX, 36, 'stats', `contribs per day, 1 square = ${unit}`));
+  data.stats.forEach((s, i) => {
+    const x = GX + i * 82;
+    out.push(`<g class="up" ${d(0.3 + i * 0.12)}><text x="${x}" y="${TOP + 14}" font-size="18" font-weight="700">${s.value.toLocaleString('en-US')}</text><text x="${x}" y="${TOP + 30}" font-size="11" class="m">${esc(s.label)}</text></g>`);
+  });
+  const fx = [];
+  days.forEach(({ dt, n }, i) => {
+    const x = GX + i * S, h = Math.ceil(n / unit);
+    for (let k = 0; k < ROWS; k++) {
+      const y = GY + (ROWS - 1 - k) * S;
+      out.push(sq(x, y, S - 2, t.lv[0]));
+      if (k >= h) continue;
+      const lvl = k === h - 1 ? 4 : k >= h - 3 ? 3 : 2;
+      out.push(sq(x, y, S - 2, t.lv[lvl], 'pop', 0.4 + i * 0.03 + k * 0.05));
+      // ustun bo'ylab pastdan tepaga yorug'lik ko'tariladi
+      fx.push(twk(x, y, S - 2, t.spark, i * 0.05 + k * 0.1, 2));
+    }
+    if (i % 7 === 0) out.push(`<text x="${x}" y="${H - 20}" font-size="10" class="m">${dt.toLocaleString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}</text>`);
+  });
+  out.push(`<text x="${GX + DAYS * S - 2}" y="${H - 20}" font-size="10" text-anchor="end" class="a">today</text>`);
+  out.push(live(1.8, fx.join('')));
 
-  // languages: 10x10 vafli
+  // languages: 10x10 vafli, 1 katak = 1%
   const LX = 470, total = data.languages.reduce((a, l) => a + l.bytes, 0);
-  out.push(`<line x1="${LX - 24}" y1="56" x2="${LX - 24}" y2="${H - 30}" stroke="${t.border}"/>`);
-  out.push(label(t, LX, 36, 'languages', 'by bytes'));
-  const colors = [t.lv[4], t.lv[3], t.lv[2], t.lv[1], t.other];
-  let pcts = data.languages.map((l) => (l.bytes / total) * 100);
-  let cells = pcts.map((p) => Math.max(1, Math.floor(p)));
+  out.push(`<line x1="${LX - 26}" y1="${TOP}" x2="${LX - 26}" y2="${H - 20}" stroke="${t.border}"/>`);
+  out.push(label(t, LX, 36, 'languages', 'by bytes, 1 square = 1%'));
+  const pcts = data.languages.map((l) => (l.bytes / total) * 100);
+  const cells = pcts.map((p) => Math.max(1, Math.floor(p)));
   while (cells.reduce((a, b) => a + b, 0) < 100) {
     const i = pcts.map((p, j) => p - cells[j]).reduce((bi, v, j, arr) => (v > arr[bi] ? j : bi), 0);
     cells[i]++;
   }
   while (cells.reduce((a, b) => a + b, 0) > 100) cells[cells.indexOf(Math.max(...cells))]--;
   const owner = []; cells.forEach((c, i) => { for (let k = 0; k < c; k++) owner.push(i); });
-  const WS = 19, WX = LX, WY = 58;
-  const wfx = [];
+  const WS = 19, wfx = [];
   owner.forEach((o, k) => {
     const x = k % 10, y = Math.floor(k / 10);
-    out.push(sq(WX + x * WS, WY + y * WS, WS - 3, colors[o], 'pop', 0.4 + (x + y) * 0.05));
+    out.push(sq(LX + x * WS, TOP + y * WS, WS - 3, t.langs[o], 'pop', 0.4 + (x + y) * 0.05));
     // vafli ustidan diagonal to'lqin o'tadi
-    wfx.push(`<rect x="${WX + x * WS}" y="${WY + y * WS}" width="${WS - 3}" height="${WS - 3}" rx="2" fill="${t.spark}" class="wave" style="animation-delay:${f2((x + y) * 0.09)}s"/>`);
+    wfx.push(`<rect x="${LX + x * WS}" y="${TOP + y * WS}" width="${WS - 3}" height="${WS - 3}" rx="2" fill="${t.spark}" class="wave" style="animation-delay:${f2((x + y) * 0.09)}s"/>`);
   });
   out.push(live(1.5, wfx.join('')));
+  // ro'yxat vafli balandligiga teng bo'linadi, foizlar kataklar soniga mos (jami 100)
+  const RX = LX + 10 * WS + 26, RH = (10 * WS) / data.languages.length;
   data.languages.forEach((l, i) => {
-    const y = 76 + i * 34, x = WX + 10 * WS + 26;
-    out.push(`<g class="up" ${d(1.2 + i * 0.12)}><rect x="${x}" y="${y - 11}" width="12" height="12" rx="2" fill="${colors[i]}"/><text x="${x + 22}" y="${y}" font-size="13">${esc(l.name)}</text><text x="${W - 26}" y="${y}" font-size="13" font-weight="700" text-anchor="end">${pcts[i] < 1 ? '<1' : Math.round(pcts[i])}%</text></g>`);
+    const y = TOP - 1.5 + (i + 0.5) * RH;
+    if (i) out.push(`<line x1="${RX}" y1="${f2(y - RH / 2)}" x2="${W - 26}" y2="${f2(y - RH / 2)}" stroke="${t.border}"/>`);
+    out.push(`<g class="up" ${d(1.2 + i * 0.12)}><rect x="${RX}" y="${f2(y - 6)}" width="12" height="12" rx="2" fill="${t.langs[i]}"/><text x="${RX + 22}" y="${f2(y + 4.5)}" font-size="13">${esc(l.name)}</text><text x="${W - 26}" y="${f2(y + 4.5)}" font-size="13" font-weight="700" text-anchor="end">${pcts[i] < 1 ? '&lt;1' : cells[i]}%</text></g>`);
   });
   const css = `.tw{fill-opacity:.55}.wave{animation:wave 3s ease-in-out both}@keyframes wave{0%,30%,100%{opacity:0}15%{opacity:.6}}`;
   return svg(t, H, out.join('\n'), 'Stats and languages', css);

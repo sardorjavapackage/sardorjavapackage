@@ -16,7 +16,7 @@ text{font-family:ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas
 @keyframes pulse{50%{opacity:.35}}
 @keyframes tw{0%,100%{opacity:0}50%{opacity:1}}
 .run{animation:run 3s ease-in-out both}@keyframes run{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(321px);opacity:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}.fx{display:none}}
 </style>
 <rect width="860" height="352" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <rect x="26" y="26" width="10" height="10" rx="2" fill="#cf222e"/>
@@ -29,7 +29,7 @@ text{font-family:ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas
 <text x="44" y="112" font-size="12" class="m">Places &amp; reviews app: web + Android,</text><text x="44" y="130" font-size="12" class="m">maps, photos, deployed on Render + Neon</text>
 <rect x="44" y="150" width="88.6" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="88.3" y="164" font-size="11" text-anchor="middle">Spring Boot</text><rect x="140.6" y="150" width="49" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="165.1" y="164" font-size="11" text-anchor="middle">React</text><rect x="197.6" y="150" width="75.4" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="235.3" y="164" font-size="11" text-anchor="middle">Capacitor</text>
 </g>
-<g class="on" style="animation-delay:1.2s"><rect x="34" y="55" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:0s"/><rect x="34" y="183" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:1.5s"/><rect x="26" y="70" width="3" height="22" fill="#ff6b70" class="pulse"/></g>
+<g class="on fx" style="animation-delay:1.2s"><rect x="34" y="55" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:0s"/><rect x="34" y="183" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:1.5s"/><rect x="26" y="70" width="3" height="22" fill="#ff6b70" class="pulse"/></g>
 <g class="up" style="animation-delay:0.5s">
 <rect x="437" y="56" width="397" height="128" rx="8" fill="none" stroke="#d0d7de"/>
 <rect x="437" y="70" width="3" height="22" fill="#cf222e"/>
@@ -38,7 +38,7 @@ text{font-family:ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas
 <text x="455" y="112" font-size="12" class="m">Multi-store marketplace: buyer app</text><text x="455" y="130" font-size="12" class="m">plus staff app for admins and workers</text>
 <rect x="455" y="150" width="62.2" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="486.1" y="164" font-size="11" text-anchor="middle">Java 21</text><rect x="525.2" y="150" width="49" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="549.7" y="164" font-size="11" text-anchor="middle">Redis</text><rect x="582.2" y="150" width="68.8" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="616.6" y="164" font-size="11" text-anchor="middle">RabbitMQ</text>
 </g>
-<g class="on" style="animation-delay:1.4s"><rect x="445" y="55" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:0.6s"/><rect x="445" y="183" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:2.1s"/><rect x="437" y="70" width="3" height="22" fill="#ff6b70" class="pulse"/></g>
+<g class="on fx" style="animation-delay:1.4s"><rect x="445" y="55" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:0.6s"/><rect x="445" y="183" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:2.1s"/><rect x="437" y="70" width="3" height="22" fill="#ff6b70" class="pulse"/></g>
 <g class="up" style="animation-delay:0.7s">
 <rect x="26" y="198" width="397" height="128" rx="8" fill="none" stroke="#d0d7de"/>
 <rect x="26" y="212" width="3" height="22" fill="#cf222e"/>
@@ -47,7 +47,7 @@ text{font-family:ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas
 <text x="44" y="254" font-size="12" class="m">PC club / PlayStation booking:</text><text x="44" y="272" font-size="12" class="m">backend, client app, admin panel</text>
 <rect x="44" y="292" width="88.6" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="88.3" y="306" font-size="11" text-anchor="middle">Spring Boot</text><rect x="140.6" y="292" width="49" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="165.1" y="306" font-size="11" text-anchor="middle">React</text><rect x="197.6" y="292" width="42.4" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="218.8" y="306" font-size="11" text-anchor="middle">Vite</text>
 </g>
-<g class="on" style="animation-delay:1.6s"><rect x="34" y="197" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:1.2s"/><rect x="34" y="325" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:2.7s"/><rect x="26" y="212" width="3" height="22" fill="#ff6b70" class="pulse"/></g>
+<g class="on fx" style="animation-delay:1.6s"><rect x="34" y="197" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:1.2s"/><rect x="34" y="325" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:2.7s"/><rect x="26" y="212" width="3" height="22" fill="#ff6b70" class="pulse"/></g>
 <g class="up" style="animation-delay:0.9s">
 <rect x="437" y="198" width="397" height="128" rx="8" fill="none" stroke="#d0d7de"/>
 <rect x="437" y="212" width="3" height="22" fill="#cf222e"/>
@@ -56,5 +56,5 @@ text{font-family:ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas
 <text x="455" y="254" font-size="12" class="m">Java core in 26 topics:</text><text x="455" y="272" font-size="12" class="m">tests and flashcards in the browser</text>
 <rect x="455" y="292" width="82" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="496" y="306" font-size="11" text-anchor="middle">JavaScript</text><rect x="545" y="292" width="42.4" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="566.2" y="306" font-size="11" text-anchor="middle">HTML</text><rect x="595.4" y="292" width="35.8" height="20" rx="10" fill="#ffcdcd" fill-opacity=".6"/><text x="613.3" y="306" font-size="11" text-anchor="middle">CSS</text>
 </g>
-<g class="on" style="animation-delay:1.8s"><rect x="445" y="197" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:1.8s"/><rect x="445" y="325" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:3.3s"/><rect x="437" y="212" width="3" height="22" fill="#ff6b70" class="pulse"/></g>
+<g class="on fx" style="animation-delay:1.8s"><rect x="445" y="197" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:1.8s"/><rect x="445" y="325" width="60" height="2" rx="1" fill="#cf222e" class="run" style="animation-delay:3.3s"/><rect x="437" y="212" width="3" height="22" fill="#ff6b70" class="pulse"/></g>
 </svg>

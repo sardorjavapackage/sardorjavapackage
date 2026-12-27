@@ -16,7 +16,7 @@ text{font-family:ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas
 @keyframes pulse{50%{opacity:.35}}
 @keyframes tw{0%,100%{opacity:0}50%{opacity:1}}
 .drop{animation:drop 2.2s ease-in both}@keyframes drop{0%{transform:translateY(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(204px);opacity:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}.fx{display:none}}
 </style>
 <rect width="860" height="378" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <line x1="26" y1="310" x2="834" y2="310" stroke="#d0d7de"/>
@@ -33,6 +33,6 @@ text{font-family:ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas
 <g class="up" style="animation-delay:1.42s"><rect x="32" y="202" width="12" height="12" rx="2" fill="#e5484d"/><text x="66" y="212" font-size="13" class="a">2d7e5c4</text><text x="132.6" y="212" font-size="13">ship Game Zona: PC club / PlayStation booking</text><text x="834" y="212" font-size="12" text-anchor="end" class="m">1w ago</text></g>
 <g class="up" style="animation-delay:1.7s"><rect x="32" y="236" width="12" height="12" rx="2" fill="#e5484d"/><text x="66" y="246" font-size="13" class="a">84ac0f2</text><text x="132.6" y="246" font-size="13">write java-quiz: 26 Java core topics as tests</text><text x="834" y="246" font-size="12" text-anchor="end" class="m">2w ago</text></g>
 <g class="up" style="animation-delay:1.98s"><rect x="32" y="270" width="12" height="12" rx="2" fill="#e5484d"/><text x="66" y="280" font-size="13" class="a">0b5e6a3</text><text x="132.6" y="280" font-size="13">init: learning every day, one commit at a time</text><text x="834" y="280" font-size="12" text-anchor="end" class="m">2mo ago</text></g>
-<g class="on" style="animation-delay:2.4s"><rect x="31" y="62" width="14" height="14" rx="3" fill="#ff6b70" class="drop"/>
+<g class="on fx" style="animation-delay:2.4s"><rect x="31" y="62" width="14" height="14" rx="3" fill="#ff6b70" class="drop"/>
 <rect x="28" y="63" width="20" height="18" rx="4" fill="none" stroke="#cf222e" stroke-width="1.5" class="pulse"/></g>
 </svg>
