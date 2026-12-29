@@ -116,11 +116,11 @@
     },
     {
       "label": "repos",
-      "value": 6
+      "value": 7
     },
     {
       "label": "projects",
-      "value": 4
+      "value": 5
     },
     {
       "label": "active days",
@@ -222,6 +222,20 @@
       "tags": [
         "Spring Boot",
         "React",
+        "Vite"
+      ],
+      "status": "private"
+    },
+    {
+      "name": "shiddat",
+      "title": "Shiddat",
+      "desc": [
+        "3D combat racing in the browser:",
+        "tuned Uzbek cars, drift, split screen"
+      ],
+      "tags": [
+        "JavaScript",
+        "Three.js",
         "Vite"
       ],
       "status": "private"

@@ -343,9 +343,10 @@ function streak(t) {
 
 // ---------- 6. projects ----------
 function projects(t) {
-  const G = 14, CW = (W - 52 - G) / 2, CH = 128, H = 60 + 2 * (CH + G) + 8, out = [];
+  const G = 14, CW = (W - 52 - G) / 2, CH = 128, n = data.projects.length, H = 60 + Math.ceil(n / 2) * (CH + G) + 8, out = [];
   out.push(label(t, 26, 36, 'projects', 'what I have built'));
   data.projects.forEach((p, i) => {
+    const cw = n % 2 && i === n - 1 ? W - 52 : CW; // toq qolgan oxirgi karta butun qatorni egallaydi
     const x = 26 + (i % 2) * (CW + G), y = 56 + Math.floor(i / 2) * (CH + G);
     const tags = []; let tx = x + 18;
     p.tags.forEach((tg) => {
@@ -354,17 +355,17 @@ function projects(t) {
       tx += w + 8;
     });
     out.push(`<g class="up" ${d(0.3 + i * 0.2)}>
-<rect x="${f2(x)}" y="${y}" width="${f2(CW)}" height="${CH}" rx="8" fill="none" stroke="${t.border}"/>
+<rect x="${f2(x)}" y="${y}" width="${f2(cw)}" height="${CH}" rx="8" fill="none" stroke="${t.border}"/>
 <rect x="${f2(x)}" y="${y + 14}" width="3" height="22" fill="${t.accent}"/>
 <text x="${f2(x + 18)}" y="${y + 31}" font-size="16" font-weight="700">${esc(p.title)}</text>
-<text x="${f2(x + CW - 16)}" y="${y + 30}" font-size="11" text-anchor="end" class="${p.status === 'public' ? 'a' : 'm'}">${esc(p.status)}</text>
+<text x="${f2(x + cw - 16)}" y="${y + 30}" font-size="11" text-anchor="end" class="${p.status === 'public' ? 'a' : 'm'}">${esc(p.status)}</text>
 ${p.desc.map((ln, k) => `<text x="${f2(x + 18)}" y="${y + 56 + k * 18}" font-size="12" class="m">${esc(ln)}</text>`).join('')}
 ${tags.join('')}
 </g>`);
     // karta chetidan yorug'lik yuguradi, chap chiziq urib turadi
-    out.push(live(1.2 + i * 0.2, `<rect x="${f2(x + 8)}" y="${y - 1}" width="60" height="2" rx="1" fill="${t.accent}" class="run" style="animation-delay:${f2(i * 0.6)}s"/><rect x="${f2(x + 8)}" y="${y + CH - 1}" width="60" height="2" rx="1" fill="${t.accent}" class="run" style="animation-delay:${f2(i * 0.6 + 1.5)}s"/><rect x="${f2(x)}" y="${y + 14}" width="3" height="22" fill="${t.spark}" class="pulse"/>`));
+    out.push(live(1.2 + i * 0.2, `<rect x="${f2(x + 8)}" y="${y - 1}" width="60" height="2" rx="1" fill="${t.accent}" class="run" style="--r:${f2(cw - 76)}px;animation-delay:${f2(i * 0.6)}s"/><rect x="${f2(x + 8)}" y="${y + CH - 1}" width="60" height="2" rx="1" fill="${t.accent}" class="run" style="--r:${f2(cw - 76)}px;animation-delay:${f2(i * 0.6 + 1.5)}s"/><rect x="${f2(x)}" y="${y + 14}" width="3" height="22" fill="${t.spark}" class="pulse"/>`));
   });
-  const css = `.run{animation:run 3s ease-in-out both}@keyframes run{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(${f2(CW - 76)}px);opacity:0}}`;
+  const css = `.run{animation:run 3s ease-in-out both}@keyframes run{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--r));opacity:0}}`;
   return svg(t, H, out.join('\n'), 'Projects', css);
 }
 
